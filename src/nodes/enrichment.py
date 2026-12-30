@@ -482,12 +482,15 @@ def _enrich_contact_form_from_internal_paths(state: ProspectState, homepage_url:
                     return False
                 except PlaywrightTimeoutError:
                     _set_reason("plugin_markers_only")
+                    state.contact_form_check_had_errors = True
                     return False
                 except RuntimeError:
                     _set_reason("plugin_markers_only")
+                    state.contact_form_check_had_errors = True
                     return False
                 except Exception:
                     _set_reason("plugin_markers_only")
+                    state.contact_form_check_had_errors = True
                     return False
                 try:
                     soup = BeautifulSoup(html_pw, "lxml")

@@ -132,7 +132,7 @@ Playwright (headless Chromium) serves as a fallback enrichment layer. It is not 
 - The server returns a 403, 429, or 503 to the HTTP client
 - A contact form is embedded in a JS-rendered iframe that static parsing cannot reach
 
-Playwright also powers a `contact_form_status` tri-state: `present`, `absent`, or `unknown`. If Playwright times out or is unavailable, the status is `unknown` rather than `absent` — the pipeline does not treat an incomplete check as a "no form" finding.
+Playwright also powers a `contact_form_status` tri-state: `found`, `missing`, or `unknown`. If Playwright times out or is unavailable, the status is `unknown` rather than `missing` — the pipeline does not treat an incomplete check as a "no form" finding.
 
 A smoke test runs Playwright against `https://example.com` at container startup to verify Chromium is operational.
 
@@ -153,7 +153,7 @@ SerpAPI results are filtered to exclude businesses above a review count threshol
 All external API calls are wrapped with `asyncio.Semaphore` to prevent quota exhaustion. Concurrent pipeline runs are capped via `max_workers` in `config/pipeline_config.yaml`.
 
 ### Contact form tri-state
-Contact form detection returns `present`, `absent`, or `unknown` — never a false negative. If the check could not be completed (Playwright unavailable, timeout), the gap is suppressed from output rather than falsely reported as missing. A `contact_form_check_had_errors` flag is set on the record.
+Contact form detection returns `found`, `missing`, or `unknown`. If the check could not be completed (Playwright unavailable, timeout), the gap is suppressed from output rather than falsely reported as missing. A `contact_form_check_had_errors` flag is set on the record.
 
 ### Proxy removal on startup
 Any system-level HTTP proxy environment variables are stripped on API startup to prevent proxy interference with direct API calls to external services.

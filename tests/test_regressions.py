@@ -1119,7 +1119,15 @@ def test_plugin_marker_targeted_playwright_no_form_stays_missing():
     assert result.internal_plugin_playwright_used is False
 
 
-def test_plugin_marker_playwright_timeout_stays_missing_not_unknown():
+@pytest.mark.parametrize(
+    "fetch_error",
+    [
+        enrichment.PlaywrightTimeoutError("domcontentloaded timed out"),
+        RuntimeError("Playwright launch failed"),
+        ValueError("unexpected failure"),
+    ],
+)
+def test_plugin_marker_playwright_failure_is_unknown_not_missing(fetch_error):
     state = ProspectState(
         candidate=ProspectCandidate(name="Plugin PW Timeout Biz", website="https://example.com"),
     )
@@ -1141,12 +1149,12 @@ def test_plugin_marker_playwright_timeout_stays_missing_not_unknown():
         patch("src.nodes.enrichment._fetch_homepage", return_value=(homepage_html, "https://example.com")),
         patch("src.nodes.enrichment._fetch_response", side_effect=fake_fetch_response),
         patch("src.nodes.enrichment._fetch_with_playwright", return_value=homepage_html),
-        patch("src.nodes.enrichment._playwright_fetch_plugin_targeted", side_effect=enrichment.PlaywrightTimeoutError("domcontentloaded timed out")),
+        patch("src.nodes.enrichment._playwright_fetch_plugin_targeted", side_effect=fetch_error),
     ):
         result = enrichment.run(state)
 
-    assert result.contact_form_status == "missing"
-    assert result.contact_form_check_had_errors is False
+    assert result.contact_form_status == "unknown"
+    assert result.contact_form_check_had_errors is True
     assert result.internal_contact_check_reason == "plugin_markers_only"
 
 
